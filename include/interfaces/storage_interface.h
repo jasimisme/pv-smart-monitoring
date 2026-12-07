@@ -24,5 +24,5 @@ public:
      * @brief Append one processed telemetry record to persistent storage.
      * @return true if the record was written and flushed successfully.
      */
-    virtual bool appendRecord(const Telemetry::ProcessedTelemetry& record) = 0;
+    virtual bool appendRecord(const Telemetry::StorageTelemetry& record) = 0;
 };

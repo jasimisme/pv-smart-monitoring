@@ -274,7 +274,24 @@ void monitoringTaskFunction(void* pvParameters) {
         if (sd_logging_on && ctx->storage_queue != nullptr &&
             (now_ms - last_sd_push_ms >= SystemConfig::SD_LOG_INTERVAL_MS)) {
             last_sd_push_ms = now_ms;
-            if (xQueueSend(ctx->storage_queue, &processed, 0) != pdTRUE) {
+            Telemetry::StorageTelemetry storage_record{};
+            storage_record.monotonic_us = processed.monotonic_us;
+            storage_record.epoch_sec = processed.epoch_sec;
+            storage_record.time_synced = processed.time_synced;
+            storage_record.voltage_v = processed.voltage_v;
+            storage_record.current_a = processed.current_a;
+            storage_record.power_w = processed.power_w;
+            storage_record.energy_wh = processed.energy_wh;
+            storage_record.temperature_c = processed.temperature_c;
+            storage_record.ambient_temp_c = processed.ambient_temp_c;
+            storage_record.pressure_hpa = processed.pressure_hpa;
+            storage_record.light_lux = processed.light_lux;
+            storage_record.power_valid = processed.power_valid;
+            storage_record.temp_valid = processed.temp_valid;
+            storage_record.ambient_valid = processed.ambient_valid;
+            storage_record.pressure_valid = processed.pressure_valid;
+            storage_record.light_valid = processed.light_valid;
+            if (xQueueSend(ctx->storage_queue, &storage_record, 0) != pdTRUE) {
                 Serial.println("[MonitoringTask] Warning: storage_queue full");
             }
         }

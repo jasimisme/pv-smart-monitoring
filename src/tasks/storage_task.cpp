@@ -10,7 +10,7 @@ void storageTaskFunction(void* pvParameters) {
         return;
     }
 
-    Telemetry::ProcessedTelemetry record{};
+    Telemetry::StorageTelemetry record{};
 
     for (;;) {
         if (xQueueReceive(ctx->storage_queue, &record, portMAX_DELAY) != pdTRUE) {

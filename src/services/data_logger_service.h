@@ -17,10 +17,10 @@ public:
 
     bool begin() override;
     bool isAvailable() const override { return sd_driver_.isAvailable(); }
-    bool appendRecord(const Telemetry::ProcessedTelemetry& record) override;
+    bool appendRecord(const Telemetry::StorageTelemetry& record) override;
 
 private:
-    static void formatTimestamp(const Telemetry::ProcessedTelemetry& record,
+    static void formatTimestamp(const Telemetry::StorageTelemetry& record,
                                 char* buffer,
                                 size_t buffer_size);
     static void formatFloatOrNaN(float value,

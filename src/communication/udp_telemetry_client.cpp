@@ -85,17 +85,17 @@ bool UdpTelemetryClient::sendTelemetry(const Telemetry::ProcessedTelemetry& tele
     doc["ap_clients"]            = telemetry.ap_clients;
     doc["time_synced"]           = telemetry.time_synced;
 
-    char payload[SystemConfig::UDP_JSON_BUFFER_SIZE];
-    const size_t len = serializeJson(doc, payload, sizeof(payload));
-    if (len == 0 || len >= sizeof(payload)) {
+    const size_t expected_len = measureJson(doc);
+    if (expected_len == 0 || expected_len >= SystemConfig::UDP_JSON_BUFFER_SIZE) {
         return false;
     }
 
     if (udp_.beginPacket(target_ip_, telemetry_port_) != 1) {
         return false;
     }
-    udp_.write(reinterpret_cast<const uint8_t*>(payload), len);
-    return (udp_.endPacket() == 1);
+    const size_t written = serializeJson(doc, udp_);
+    const bool packet_sent = udp_.endPacket() == 1;
+    return written == expected_len && packet_sent;
 }
 
 bool UdpTelemetryClient::receiveCommand(Telemetry::ControlCommand& cmd_out) {
@@ -209,9 +209,9 @@ bool UdpTelemetryClient::sendAck(const char* cmd_name, bool ok, const char* deta
         doc["detail"] = detail;
     }
 
-    char payload[256];
-    const size_t len = serializeJson(doc, payload, sizeof(payload));
-    if (len == 0 || len >= sizeof(payload)) {
+    constexpr size_t ACK_PAYLOAD_LIMIT = 256;
+    const size_t expected_len = measureJson(doc);
+    if (expected_len == 0 || expected_len >= ACK_PAYLOAD_LIMIT) {
         return false;
     }
 
@@ -219,6 +219,7 @@ bool UdpTelemetryClient::sendAck(const char* cmd_name, bool ok, const char* deta
     if (udp_.beginPacket(dest, telemetry_port_) != 1) {
         return false;
     }
-    udp_.write(reinterpret_cast<const uint8_t*>(payload), len);
-    return (udp_.endPacket() == 1);
+    const size_t written = serializeJson(doc, udp_);
+    const bool packet_sent = udp_.endPacket() == 1;
+    return written == expected_len && packet_sent;
 }

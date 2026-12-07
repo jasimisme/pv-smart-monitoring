@@ -30,7 +30,7 @@ bool DataLoggerService::begin() {
     return true;
 }
 
-bool DataLoggerService::appendRecord(const Telemetry::ProcessedTelemetry& record) {
+bool DataLoggerService::appendRecord(const Telemetry::StorageTelemetry& record) {
     if (!sd_driver_.isAvailable()) {
         const uint32_t now_ms = millis();
         if (now_ms - last_retry_ms_ < SystemConfig::SD_RETRY_INTERVAL_MS) {
@@ -91,7 +91,7 @@ bool DataLoggerService::appendRecord(const Telemetry::ProcessedTelemetry& record
     return true;
 }
 
-void DataLoggerService::formatTimestamp(const Telemetry::ProcessedTelemetry& record,
+void DataLoggerService::formatTimestamp(const Telemetry::StorageTelemetry& record,
                                         char* buffer,
                                         size_t buffer_size) {
     if (record.time_synced && record.epoch_sec > 0) {

@@ -65,6 +65,31 @@ namespace Telemetry {
     };
 
     /**
+     * @brief Storage-only telemetry fields required to preserve CSV records.
+     */
+    struct StorageTelemetry {
+        int64_t monotonic_us = 0;
+        time_t  epoch_sec = 0;
+        bool    time_synced = false;
+        float   voltage_v = 0.0f;
+        float   current_a = 0.0f;
+        float   power_w = 0.0f;
+        double  energy_wh = 0.0;
+        float   temperature_c = 0.0f;
+        float   ambient_temp_c = 0.0f;
+        float   pressure_hpa = 0.0f;
+        float   light_lux = 0.0f;
+        bool    power_valid = false;
+        bool    temp_valid = false;
+        bool    ambient_valid = false;
+        bool    pressure_valid = false;
+        bool    light_valid = false;
+    };
+
+    static_assert(sizeof(StorageTelemetry) == 64,
+                  "StorageTelemetry must remain 64 bytes on the target");
+
+    /**
      * @brief Remote control commands sent from Node-RED over UDP to ESP32.
      */
     enum class ControlCommandType : uint8_t {

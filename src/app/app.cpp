@@ -111,7 +111,7 @@ bool App::init() {
     g_onewire_sample_queue = xQueueCreate(SystemConfig::ONEWIRE_SAMPLE_QUEUE_LENGTH,
                                           sizeof(Telemetry::OneWireSensorSample));
     g_storage_queue        = xQueueCreate(SystemConfig::STORAGE_QUEUE_LENGTH,
-                                          sizeof(Telemetry::ProcessedTelemetry));
+                                          sizeof(Telemetry::StorageTelemetry));
     g_comm_queue           = xQueueCreate(SystemConfig::COMM_QUEUE_LENGTH,
                                           sizeof(Telemetry::ProcessedTelemetry));
     g_control_queue        = xQueueCreate(SystemConfig::CONTROL_QUEUE_LENGTH,
